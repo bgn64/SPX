@@ -1,4 +1,4 @@
-﻿namespace SPX.App
+﻿namespace SPX.Core
 {
     public class Class1
     {

@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="SPX.App/SPX.App.csproj" />
+  <Project Path="SPX.Core/SPX.Core.csproj" />
   <Project Path="SPX.UI.WPF/SPX.UI.WPF.csproj" />
   <Project Path="SPX.UI/SPX.UI.csproj" />
   <Project Path="SPX/SPX.csproj" />
