@@ -1,0 +1,264 @@
+<UserControl x:Class="SPX.UI.WPF.Views.AnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:SPX.UI.WPF.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <DockPanel Background="White">
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <MenuItem Header="_File">
+                <MenuItem Header="Open ETL File..." Command="{Binding OpenFileCommand}"/>
+                <Separator/>
+                <MenuItem Header="Close File" Command="{Binding CloseFileCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Modules Panel" IsCheckable="True" IsChecked="True"/>
+                <MenuItem Header="Functions Panel" IsCheckable="True" IsChecked="True"/>
+                <MenuItem Header="Details Panel" IsCheckable="True" IsChecked="True"/>
+            </MenuItem>
+            <MenuItem Header="_Panels">
+                <MenuItem Header="Modules" IsCheckable="True" IsChecked="True"/>
+                <MenuItem Header="Functions" IsCheckable="True" IsChecked="True"/>
+                <MenuItem Header="Instructions" IsCheckable="True" IsChecked="False"/>
+                <MenuItem Header="Call Stack" IsCheckable="True" IsChecked="False"/>
+                <MenuItem Header="Details" IsCheckable="True" IsChecked="True"/>
+                <Separator/>
+                <MenuItem Header="Reset Layout"/>
+            </MenuItem>
+            <MenuItem Header="_Analysis">
+                <MenuItem Header="Refresh Data"/>
+                <MenuItem Header="Export..."/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="About"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Breadcrumb Bar -->
+        <Border DockPanel.Dock="Top" 
+                Background="#F5F5F5" 
+                BorderBrush="#E0E0E0" 
+                BorderThickness="0,0,0,1"
+                Padding="15,10">
+            <DockPanel>
+                <Button Content="Open File ▼" 
+                        Command="{Binding OpenFileCommand}"
+                        DockPanel.Dock="Right"
+                        Padding="10,5"
+                        Background="White"
+                        BorderBrush="#CCCCCC"
+                        BorderThickness="1"/>
+                <TextBlock Text="{Binding Breadcrumb}" 
+                           FontSize="14" 
+                           VerticalAlignment="Center"
+                           Foreground="#2C3E50"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" 
+                Background="#F5F5F5" 
+                BorderBrush="#E0E0E0" 
+                BorderThickness="0,1,0,0"
+                Padding="10,5">
+            <DockPanel>
+                <TextBlock Text="Ready" 
+                           DockPanel.Dock="Left"
+                           Margin="0,0,20,0"
+                           VerticalAlignment="Center"/>
+                <Separator DockPanel.Dock="Left" Margin="0,0,20,0"/>
+                <TextBlock Text="125,430 total samples" 
+                           DockPanel.Dock="Left"
+                           Margin="0,0,20,0"
+                           VerticalAlignment="Center"/>
+                <Separator DockPanel.Dock="Left" Margin="0,0,20,0"/>
+                <TextBlock Text="{Binding Breadcrumb}" 
+                           DockPanel.Dock="Left"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area - Placeholder for future dockable panels -->
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="5"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Top Left Panel - Modules Placeholder -->
+            <Border Grid.Row="0" Grid.Column="0" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1"
+                    Background="White">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" 
+                            Background="#F5F5F5" 
+                            BorderBrush="#CCCCCC" 
+                            BorderThickness="0,0,0,1"
+                            Padding="10,5">
+                        <DockPanel>
+                            <TextBlock Text="Modules" 
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" 
+                                        HorizontalAlignment="Right"
+                                        DockPanel.Dock="Right">
+                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
+                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Modules Panel" 
+                                   FontSize="16" 
+                                   Foreground="Gray"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="(To be implemented)" 
+                                   FontSize="12" 
+                                   Foreground="LightGray"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,5,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- GridSplitter Vertical -->
+            <GridSplitter Grid.Row="0" Grid.Column="1" 
+                          Grid.RowSpan="3"
+                          Width="5" 
+                          HorizontalAlignment="Stretch" 
+                          Background="#E0E0E0"/>
+
+            <!-- Top Right Panel - Functions Placeholder -->
+            <Border Grid.Row="0" Grid.Column="2" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1"
+                    Background="White">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" 
+                            Background="#F5F5F5" 
+                            BorderBrush="#CCCCCC" 
+                            BorderThickness="0,0,0,1"
+                            Padding="10,5">
+                        <DockPanel>
+                            <TextBlock Text="Functions" 
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" 
+                                        HorizontalAlignment="Right"
+                                        DockPanel.Dock="Right">
+                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
+                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Functions Panel" 
+                                   FontSize="16" 
+                                   Foreground="Gray"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="(To be implemented)" 
+                                   FontSize="12" 
+                                   Foreground="LightGray"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,5,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- GridSplitter Horizontal -->
+            <GridSplitter Grid.Row="1" Grid.Column="0" 
+                          Grid.ColumnSpan="3"
+                          Height="5" 
+                          HorizontalAlignment="Stretch" 
+                          Background="#E0E0E0"/>
+
+            <!-- Bottom Left Panel - Details Placeholder -->
+            <Border Grid.Row="2" Grid.Column="0" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1"
+                    Background="White">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" 
+                            Background="#F5F5F5" 
+                            BorderBrush="#CCCCCC" 
+                            BorderThickness="0,0,0,1"
+                            Padding="10,5">
+                        <DockPanel>
+                            <TextBlock Text="Details" 
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" 
+                                        HorizontalAlignment="Right"
+                                        DockPanel.Dock="Right">
+                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
+                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Details Panel" 
+                                   FontSize="16" 
+                                   Foreground="Gray"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="(To be implemented)" 
+                                   FontSize="12" 
+                                   Foreground="LightGray"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,5,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Bottom Right Panel - Call Stack Placeholder -->
+            <Border Grid.Row="2" Grid.Column="2" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1"
+                    Background="White">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" 
+                            Background="#F5F5F5" 
+                            BorderBrush="#CCCCCC" 
+                            BorderThickness="0,0,0,1"
+                            Padding="10,5">
+                        <DockPanel>
+                            <TextBlock Text="Call Stack" 
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" 
+                                        HorizontalAlignment="Right"
+                                        DockPanel.Dock="Right">
+                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
+                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Call Stack Panel" 
+                                   FontSize="16" 
+                                   Foreground="Gray"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="(To be implemented)" 
+                                   FontSize="12" 
+                                   Foreground="LightGray"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,5,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

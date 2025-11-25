@@ -282,11 +282,12 @@ A desktop application for viewing CPU sample data from ETL files, displaying dis
 
 ## Key UI/UX Features
 
-### Navigation Flow
-1. **Start** → Welcome screen with Browse/Recent files
-2. **File Selected** → Quick scan → Process selection dialog
-3. **Process Selected** → Loading progress → Main analysis view with panels
-4. **Open Another File** → Returns to process selection (file already scanned) or browse dialog
+### Navigation Flow (Current Implementation)
+1. **Start** → LauncherView with Browse button and Recent files list (mock data)
+2. **File Selected** → NavigateToProcessSelection(filePath) → ProcessSelectionView shows process list (mock data)
+3. **Process Selected** → NavigateToAnalysis(filePath, process) → AnalysisView with placeholder panels
+4. **Open Another File** → OpenFile command → Returns to LauncherView
+5. **Navigation Service** → INavigationService coordinates view transitions via MainWindowViewModel.CurrentViewModel
 
 ### Visual Design Elements
 - **Header Bar**: Always shows current file and process breadcrumb
@@ -353,23 +354,26 @@ A desktop application for viewing CPU sample data from ETL files, displaying dis
 
 ## Implementation Notes
 
-### Technology Stack (Based on Project Structure)
+### Technology Stack (Current Implementation)
 - **Framework**: WPF (.NET 10)
-- **Architecture**: MVVM (as noted in MVVM.txt)
+- **Architecture**: MVVM with Dependency Injection
+- **MVVM Library**: CommunityToolkit.Mvvm (ObservableObject, RelayCommand attributes)
+- **DI Container**: Microsoft.Extensions.DependencyInjection
 - **Projects**:
-  - `SPX` - Main WPF application
-  - `SPX.Core` - Business logic, ETL parsing
-  - `SPX.UI` - Shared UI components
-  - `SPX.UI.WPF` - WPF-specific controls
+  - `SPX` - Application entry point, DI configuration
+  - `SPX.Core` - Business logic (future: ETL parsing)
+  - `SPX.UI` - Framework-agnostic ViewModels and service interfaces
+  - `SPX.UI.WPF` - WPF-specific Views, Services, and Converters
 
-### Suggested WPF Controls
-- **Welcome Screen**: Grid with StackPanel, Button, ListView
-- **Process Dialog**: Window with DataGrid, TextBox (search)
-- **Main View**: DockPanel or Grid with docking library (see below)
-- **Panel System**: AvalonDock or custom docking framework
-- **Individual Panels**: TreeView (modules), DataGrid (functions/instructions)
-- **Charts**: Consider OxyPlot or LiveCharts for visualizations
-- **Status Bar**: StatusBar with StatusBarItems
+### WPF Controls (Current Implementation)
+- **LauncherView**: StackPanel with Button, ItemsControl for recent files
+- **ProcessSelectionView**: Border with DataGrid, TextBox (search), styled buttons
+- **AnalysisView**: DockPanel with Menu, Grid with GridSplitters for resizable panels (placeholder content)
+- **MainWindow**: ContentControl with DataTemplates for view switching
+- **Panel System**: Currently basic Grid with GridSplitters (future: consider AvalonDock)
+- **Future Panels**: TreeView (modules), DataGrid (functions/instructions)
+- **Charts**: Future consideration - OxyPlot or LiveCharts
+- **Status Bar**: Implemented in AnalysisView with DockPanel
 
 ### Recommended Docking Library
 - **AvalonDock**: Popular WPF docking library (free, open-source)
@@ -379,18 +383,35 @@ A desktop application for viewing CPU sample data from ETL files, displaying dis
   - Layout serialization
   - Similar to Visual Studio's docking system
 
-### MVVM Structure
-- **Views**: Welcome, ProcessSelection, MainAnalysis (shell), Individual panels
-- **ViewModels**: Corresponding ViewModels with INotifyPropertyChanged
-  - ShellViewModel (manages panel layout)
-  - ModulesViewModel, FunctionsViewModel, InstructionsViewModel, etc.
-- **Models**: EtlFile, Process, Module, Function, Instruction
-- **Services**: EtlParser, FileService, RecentFilesService, LayoutService
+### MVVM Structure (Current Implementation)
+- **Views** (`SPX.UI.WPF/Views`): 
+  - LauncherView (welcome/start screen)
+  - ProcessSelectionView (process selection dialog)
+  - AnalysisView (main analysis with panel placeholders)
+  - LoadedFileView (legacy view)
+  - MainWindow (shell with ContentControl for view switching)
+- **ViewModels** (`SPX.UI/ViewModels`): Using CommunityToolkit.Mvvm
+  - MainWindowViewModel (manages CurrentViewModel for navigation)
+  - LauncherViewModel (browse files, recent files)
+  - ProcessSelectionViewModel (process list, filtering)
+  - AnalysisViewModel (main analysis state, breadcrumb)
+  - LoadedFileViewModel (legacy)
+- **Models** (`SPX.UI`): 
+  - ProcessInfo (process data with name, PID, samples)
+  - RecentFileInfo (recent file metadata)
+  - Future: EtlFile, Module, Function, Instruction
+- **Services**:
+  - `SPX.UI/Services`: INavigationService, IFileDialogService (framework-agnostic interfaces)
+  - `SPX.UI.WPF/Services`: FileDialogService (WPF implementation)
+  - Future: EtlParser, RecentFilesService, LayoutService
+- **Converters** (`SPX.UI.WPF/Converters`): NullToBooleanConverter, CountToVisibilityConverter
 
-### Panel Communication
-- **Event Aggregator**: Panels communicate via message bus/event aggregator
-  - Example: Selecting a module in Modules panel updates Functions panel
-  - Clicking a function updates Instructions panel
-- **Shared ViewModel**: Alternative approach with shared state
-- **Commands**: Navigation commands trigger updates across panels
+### Panel Communication (Future Implementation)
+- **Current**: Basic navigation between top-level views via INavigationService
+- **Future Options**:
+  - **Event Aggregator**: Panels communicate via message bus/event aggregator
+    - Example: Selecting a module in Modules panel updates Functions panel
+    - Clicking a function updates Instructions panel
+  - **Shared ViewModel**: Alternative approach with shared state in AnalysisViewModel
+  - **Commands**: Navigation commands trigger updates across panels
 
