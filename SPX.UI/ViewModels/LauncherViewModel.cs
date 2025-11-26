@@ -10,40 +10,27 @@ namespace SPX.UI
     {
         private readonly INavigationService _navigationService;
         private readonly IFileDialogService _fileDialogService;
+        private readonly IRecentFilesService _recentFilesService;
 
         [ObservableProperty]
         private ObservableCollection<RecentFileInfo> _recentFiles = new();
 
-        public LauncherViewModel(INavigationService navigationService, IFileDialogService fileDialogService)
+        public LauncherViewModel(INavigationService navigationService, IFileDialogService fileDialogService, IRecentFilesService recentFilesService)
         {
             _navigationService = navigationService;
             _fileDialogService = fileDialogService;
+            _recentFilesService = recentFilesService;
             LoadRecentFiles();
         }
 
         private void LoadRecentFiles()
         {
-            // TODO: Load from settings/registry
-            // For now, populate with mock data
             RecentFiles.Clear();
-            RecentFiles.Add(new RecentFileInfo 
-            { 
-                FileName = "trace_001.etl", 
-                FilePath = @"C:\Traces\trace_001.etl", 
-                LastOpened = DateTime.Now.AddHours(-2) 
-            });
-            RecentFiles.Add(new RecentFileInfo 
-            { 
-                FileName = "performance.etl", 
-                FilePath = @"D:\Data\performance.etl", 
-                LastOpened = DateTime.Now.AddDays(-1) 
-            });
-            RecentFiles.Add(new RecentFileInfo 
-            { 
-                FileName = "app_trace.etl", 
-                FilePath = @"C:\Work\app_trace.etl", 
-                LastOpened = DateTime.Now.AddDays(-3) 
-            });
+            var recentFiles = _recentFilesService.GetRecentFiles();
+            foreach (var file in recentFiles)
+            {
+                RecentFiles.Add(file);
+            }
         }
 
         [RelayCommand]
@@ -67,6 +54,12 @@ namespace SPX.UI
 
         public async Task OpenFileAsync(string filePath)
         {
+            // Add to recent files
+            _recentFilesService.AddRecentFile(filePath);
+            
+            // Refresh the recent files list
+            LoadRecentFiles();
+            
             // Navigate to process selection view with the selected file
             await _navigationService.NavigateToProcessSelectionAsync(filePath);
         }

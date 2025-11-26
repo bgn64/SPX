@@ -33,6 +33,7 @@ namespace SPX
             // Register Services
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IFileDialogService, SPX.UI.WPF.Services.FileDialogService>();
+            services.AddSingleton<IRecentFilesService, SPX.UI.WPF.Services.RecentFilesService>();
             services.AddSingleton<IEtlFileFactory, SPX.UI.Services.EtlFileFactory>();
 
             // Register Views (if needed)
