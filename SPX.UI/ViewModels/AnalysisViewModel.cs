@@ -1,40 +1,89 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SPX.Core;
+using SPX.Core.Models;
 using SPX.UI.Services;
+using SPX.UI.ViewModels;
 
 namespace SPX.UI
 {
     public partial class AnalysisViewModel : ObservableObject
     {
         private readonly INavigationService _navigationService;
+        private readonly IEtlFileFactory _etlFileFactory;
 
         [ObservableProperty]
         private string _filePath = string.Empty;
 
         [ObservableProperty]
-        private ProcessInfo? _selectedProcess;
+        private ProcessViewModel? _selectedProcess;
 
         [ObservableProperty]
         private string _breadcrumb = string.Empty;
 
-        public AnalysisViewModel(INavigationService navigationService)
+        [ObservableProperty]
+        private bool _isLoading;
+
+        [ObservableProperty]
+        private string _statusMessage = string.Empty;
+
+        [ObservableProperty]
+        private ProcessAnalysisViewModel? _analysisData;
+
+        public AnalysisViewModel(INavigationService navigationService, IEtlFileFactory etlFileFactory)
         {
             _navigationService = navigationService;
+            _etlFileFactory = etlFileFactory;
         }
 
-        public void Initialize(string filePath, ProcessInfo process)
+        public async Task InitializeAsync(string filePath, ProcessViewModel process)
         {
             FilePath = filePath;
             SelectedProcess = process;
             UpdateBreadcrumb();
             
-            // TODO: Load ETL data for the selected process
+            await LoadAnalysisDataAsync();
+        }
+
+        private async Task LoadAnalysisDataAsync()
+        {
+            if (SelectedProcess == null) return;
+
+            try
+            {
+                IsLoading = true;
+
+                var progress = new Progress<LoadProgress>(p =>
+                {
+                    var progressViewModel = LoadProgressViewModel.FromModel(p);
+                    StatusMessage = progressViewModel.ProgressMessage;
+                });
+
+                // Use factory to create IEtlFile instance
+                var etlFile = _etlFileFactory.Create(FilePath);
+                var coreAnalysis = await etlFile.LoadProcessAnalysisAsync(
+                    SelectedProcess.ProcessId, 
+                    progress);
+
+                // Transform Core model to ViewModel
+                AnalysisData = ProcessAnalysisViewModel.FromModel(coreAnalysis);
+
+                StatusMessage = "Analysis loaded successfully";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Error loading analysis: {ex.Message}";
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
 
         private void UpdateBreadcrumb()
         {
             var fileName = System.IO.Path.GetFileName(FilePath);
-            Breadcrumb = $"📂 {fileName}  >  {SelectedProcess?.Name} (PID: {SelectedProcess?.Pid})";
+            Breadcrumb = $"📂 {fileName}  >  {SelectedProcess?.Name} (PID: {SelectedProcess?.ProcessId})";
         }
 
         [RelayCommand]

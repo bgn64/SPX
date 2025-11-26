@@ -9,20 +9,22 @@
              d:DesignHeight="600" d:DesignWidth="800">
     <UserControl.Resources>
         <converters:NullToBooleanConverter x:Key="NullToBooleanConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </UserControl.Resources>
     
     <Border Background="#F5F5F5" Padding="40">
-        <Border Background="White" 
-                CornerRadius="8" 
-                BorderBrush="#CCCCCC" 
-                BorderThickness="1"
-                MaxWidth="900"
-                MaxHeight="700">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.3"/>
-            </Border.Effect>
-            
-            <DockPanel Margin="30">
+        <Grid>
+            <Border Background="White" 
+                    CornerRadius="8" 
+                    BorderBrush="#CCCCCC" 
+                    BorderThickness="1"
+                    MaxWidth="900"
+                    MaxHeight="700">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.3"/>
+                </Border.Effect>
+                
+                <DockPanel Margin="30">
                 <!-- Header -->
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20">
                     <TextBlock Text="Select Process" 
@@ -125,15 +127,15 @@
                                             Width="*"
                                             FontSize="13"/>
                         <DataGridTextColumn Header="PID" 
-                                            Binding="{Binding Pid}" 
+                                            Binding="{Binding ProcessId}" 
                                             Width="100"
                                             FontSize="13"/>
                         <DataGridTextColumn Header="CPU Samples" 
-                                            Binding="{Binding SampleCount, StringFormat=N0}" 
+                                            Binding="{Binding SampleCountFormatted}" 
                                             Width="150"
                                             FontSize="13"/>
                         <DataGridTextColumn Header="Sample %" 
-                                            Binding="{Binding SamplePercentage, StringFormat=N1}" 
+                                            Binding="{Binding PercentFormatted}" 
                                             Width="120"
                                             FontSize="13"/>
                     </DataGrid.Columns>
@@ -153,7 +155,36 @@
                         </Style>
                     </DataGrid.RowStyle>
                 </DataGrid>
-            </DockPanel>
-        </Border>
+                </DockPanel>
+            </Border>
+
+            <!-- Loading Overlay -->
+            <Grid Background="#CC000000" Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border Background="White" 
+                        CornerRadius="8"
+                        Padding="40"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        MinWidth="300">
+                    <StackPanel>
+                        <TextBlock Text="Loading Processes..." 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,20"/>
+                        <ProgressBar Height="8" 
+                                     Value="{Binding LoadProgress}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Margin="0,0,0,15"/>
+                        <TextBlock Text="{Binding StatusMessage}" 
+                                   FontSize="12"
+                                   Foreground="Gray"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
     </Border>
 </UserControl>

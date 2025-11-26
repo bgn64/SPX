@@ -47,28 +47,28 @@ namespace SPX.UI
         }
 
         [RelayCommand]
-        private void BrowseForFile()
+        private async Task BrowseForFileAsync()
         {
             var filePath = _fileDialogService.OpenFileDialog("ETL Files (*.etl)|*.etl|All Files (*.*)|*.*", "Select ETL File");
             if (!string.IsNullOrEmpty(filePath))
             {
-                OpenFile(filePath);
+                await OpenFileAsync(filePath);
             }
         }
 
         [RelayCommand]
-        private void OpenRecentFile(RecentFileInfo fileInfo)
+        private async Task OpenRecentFileAsync(RecentFileInfo fileInfo)
         {
             if (fileInfo != null)
             {
-                OpenFile(fileInfo.FilePath);
+                await OpenFileAsync(fileInfo.FilePath);
             }
         }
 
-        public void OpenFile(string filePath)
+        public async Task OpenFileAsync(string filePath)
         {
             // Navigate to process selection view with the selected file
-            _navigationService.NavigateToProcessSelection(filePath);
+            await _navigationService.NavigateToProcessSelectionAsync(filePath);
         }
     }
 

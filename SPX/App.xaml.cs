@@ -33,6 +33,7 @@ namespace SPX
             // Register Services
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IFileDialogService, SPX.UI.WPF.Services.FileDialogService>();
+            services.AddSingleton<IEtlFileFactory, SPX.UI.Services.EtlFileFactory>();
 
             // Register Views (if needed)
             services.AddSingleton<SPX.UI.WPF.MainWindow>();

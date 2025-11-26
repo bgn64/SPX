@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SPX.Core;
+using SPX.Core.Models;
 using SPX.UI.Services;
+using SPX.UI.ViewModels;
 using System.Collections.ObjectModel;
 
 namespace SPX.UI
@@ -8,6 +11,7 @@ namespace SPX.UI
     public partial class ProcessSelectionViewModel : ObservableObject
     {
         private readonly INavigationService _navigationService;
+        private readonly IEtlFileFactory _etlFileFactory;
 
         [ObservableProperty]
         private string _filePath = string.Empty;
@@ -16,40 +20,74 @@ namespace SPX.UI
         private string _searchText = string.Empty;
 
         [ObservableProperty]
-        private ProcessInfo? _selectedProcess;
+        private ProcessViewModel? _selectedProcess;
 
         [ObservableProperty]
-        private ObservableCollection<ProcessInfo> _processes = new();
+        private ObservableCollection<ProcessViewModel> _processes = new();
 
-        public ProcessSelectionViewModel(INavigationService navigationService)
+        [ObservableProperty]
+        private bool _isLoading;
+
+        [ObservableProperty]
+        private string _statusMessage = string.Empty;
+
+        [ObservableProperty]
+        private int _loadProgress;
+
+        public ProcessSelectionViewModel(INavigationService navigationService, IEtlFileFactory etlFileFactory)
         {
             _navigationService = navigationService;
+            _etlFileFactory = etlFileFactory;
         }
 
-        public void Initialize(string filePath)
+        public async Task InitializeAsync(string filePath)
         {
             FilePath = filePath;
-            LoadProcesses();
+            await LoadProcessesAsync();
         }
 
-        private void LoadProcesses()
+        private async Task LoadProcessesAsync()
         {
-            // TODO: Implement actual ETL scanning logic
-            // For now, populate with mock data
-            Processes.Clear();
-            Processes.Add(new ProcessInfo { Name = "myapp.exe", Pid = 4532, SampleCount = 125430, SamplePercentage = 45.2 });
-            Processes.Add(new ProcessInfo { Name = "chrome.exe", Pid = 2156, SampleCount = 85234, SamplePercentage = 30.7 });
-            Processes.Add(new ProcessInfo { Name = "explorer.exe", Pid = 1024, SampleCount = 42156, SamplePercentage = 15.2 });
-            Processes.Add(new ProcessInfo { Name = "svchost.exe", Pid = 892, SampleCount = 15234, SamplePercentage = 5.5 });
-            Processes.Add(new ProcessInfo { Name = "System", Pid = 4, SampleCount = 9456, SamplePercentage = 3.4 });
+            try
+            {
+                IsLoading = true;
+                Processes.Clear();
+
+                var progress = new Progress<LoadProgress>(p =>
+                {
+                    var progressViewModel = LoadProgressViewModel.FromModel(p);
+                    StatusMessage = progressViewModel.ProgressMessage;
+                    LoadProgress = progressViewModel.PercentComplete;
+                });
+
+                // Use factory to create IEtlFile instance
+                var etlFile = _etlFileFactory.Create(FilePath);
+                var etlProcesses = await etlFile.LoadProcessesAsync(progress);
+
+                // Transform Core models to ViewModels
+                foreach (var coreProcess in etlProcesses.Processes)
+                {
+                    Processes.Add(ProcessViewModel.FromModel(coreProcess));
+                }
+
+                StatusMessage = $"Loaded {Processes.Count} processes";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Error loading processes: {ex.Message}";
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
 
         [RelayCommand]
-        private void OpenProcess()
+        private async Task OpenProcessAsync()
         {
             if (SelectedProcess != null)
             {
-                _navigationService.NavigateToAnalysis(FilePath, SelectedProcess);
+                await _navigationService.NavigateToAnalysisAsync(FilePath, SelectedProcess);
             }
         }
 
@@ -58,13 +96,5 @@ namespace SPX.UI
         {
             _navigationService.NavigateTo<LauncherViewModel>();
         }
-    }
-
-    public class ProcessInfo
-    {
-        public string Name { get; set; } = string.Empty;
-        public int Pid { get; set; }
-        public int SampleCount { get; set; }
-        public double SamplePercentage { get; set; }
     }
 }

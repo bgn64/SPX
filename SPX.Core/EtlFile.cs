@@ -5,7 +5,7 @@ namespace SPX.Core;
 /// <summary>
 /// Represents an ETL trace file and provides methods to load process data.
 /// </summary>
-public class EtlFile
+public class EtlFile : IEtlFile
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="EtlFile"/> class.
