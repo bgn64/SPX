@@ -4,6 +4,8 @@ using SPX.Core;
 using SPX.Core.Models;
 using SPX.UI.Services;
 using SPX.UI.ViewModels;
+using SPX.UI.ViewModels.Panels;
+using System.Collections.ObjectModel;
 
 namespace SPX.UI
 {
@@ -11,6 +13,14 @@ namespace SPX.UI
     {
         private readonly INavigationService _navigationService;
         private readonly IEtlFileFactory _etlFileFactory;
+
+        // Panel ViewModels
+        public ModulesPanelViewModel ModulesPanel { get; }
+        public FunctionsPanelViewModel FunctionsPanel { get; }
+        public CallStackPanelViewModel CallStackPanel { get; }
+        public DetailsPanelViewModel DetailsPanel { get; }
+        public InstructionsPanelViewModel InstructionsPanel { get; }
+        public TimelinePanelViewModel TimelinePanel { get; }
 
         [ObservableProperty]
         private string _filePath = string.Empty;
@@ -30,10 +40,25 @@ namespace SPX.UI
         [ObservableProperty]
         private ProcessAnalysisViewModel? _analysisData;
 
-        public AnalysisViewModel(INavigationService navigationService, IEtlFileFactory etlFileFactory)
+        public AnalysisViewModel(
+            INavigationService navigationService, 
+            IEtlFileFactory etlFileFactory,
+            ModulesPanelViewModel modulesPanel,
+            FunctionsPanelViewModel functionsPanel,
+            CallStackPanelViewModel callStackPanel,
+            DetailsPanelViewModel detailsPanel,
+            InstructionsPanelViewModel instructionsPanel,
+            TimelinePanelViewModel timelinePanel)
         {
             _navigationService = navigationService;
             _etlFileFactory = etlFileFactory;
+
+            ModulesPanel = modulesPanel;
+            FunctionsPanel = functionsPanel;
+            CallStackPanel = callStackPanel;
+            DetailsPanel = detailsPanel;
+            InstructionsPanel = instructionsPanel;
+            TimelinePanel = timelinePanel;
         }
 
         public async Task InitializeAsync(string filePath, ProcessViewModel process)

@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:SPX.UI.WPF.Views"
+             xmlns:avalonDock="https://github.com/Dirkster99/AvalonDock"
+             xmlns:panels="clr-namespace:SPX.UI.WPF.Views.Panels"
+             x:Name="Root"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="1000">
     <DockPanel Background="White">
@@ -14,19 +16,15 @@
                 <Separator/>
                 <MenuItem Header="Close File" Command="{Binding CloseFileCommand}"/>
             </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem Header="Modules Panel" IsCheckable="True" IsChecked="True"/>
-                <MenuItem Header="Functions Panel" IsCheckable="True" IsChecked="True"/>
-                <MenuItem Header="Details Panel" IsCheckable="True" IsChecked="True"/>
-            </MenuItem>
             <MenuItem Header="_Panels">
-                <MenuItem Header="Modules" IsCheckable="True" IsChecked="True"/>
-                <MenuItem Header="Functions" IsCheckable="True" IsChecked="True"/>
-                <MenuItem Header="Instructions" IsCheckable="True" IsChecked="False"/>
-                <MenuItem Header="Call Stack" IsCheckable="True" IsChecked="False"/>
-                <MenuItem Header="Details" IsCheckable="True" IsChecked="True"/>
+                <MenuItem Header="Modules" Click="ShowModulesPanel"/>
+                <MenuItem Header="Functions" Click="ShowFunctionsPanel"/>
+                <MenuItem Header="Call Stack" Click="ShowCallStackPanel"/>
+                <MenuItem Header="Details" Click="ShowDetailsPanel"/>
+                <MenuItem Header="Instructions" Click="ShowInstructionsPanel"/>
+                <MenuItem Header="Timeline" Click="ShowTimelinePanel"/>
                 <Separator/>
-                <MenuItem Header="Reset Layout"/>
+                <MenuItem Header="Reset Layout" Click="ResetLayout"/>
             </MenuItem>
             <MenuItem Header="_Analysis">
                 <MenuItem Header="Refresh Data"/>
@@ -81,184 +79,75 @@
             </DockPanel>
         </Border>
 
-        <!-- Main Content Area - Placeholder for future dockable panels -->
-        <Grid Margin="20">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="5"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="5"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <!-- Main Content Area - AvalonDock -->
+        <avalonDock:DockingManager x:Name="DockManager"
+                             AllowMixedOrientation="True"
+                             BorderBrush="#CCCCCC"
+                             BorderThickness="0">
 
-            <!-- Top Left Panel - Modules Placeholder -->
-            <Border Grid.Row="0" Grid.Column="0" 
-                    BorderBrush="#CCCCCC" 
-                    BorderThickness="1"
-                    Background="White">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" 
-                            Background="#F5F5F5" 
-                            BorderBrush="#CCCCCC" 
-                            BorderThickness="0,0,0,1"
-                            Padding="10,5">
-                        <DockPanel>
-                            <TextBlock Text="Modules" 
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" 
-                                        HorizontalAlignment="Right"
-                                        DockPanel.Dock="Right">
-                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
-                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="Modules Panel" 
-                                   FontSize="16" 
-                                   Foreground="Gray"
-                                   HorizontalAlignment="Center"/>
-                        <TextBlock Text="(To be implemented)" 
-                                   FontSize="12" 
-                                   Foreground="LightGray"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,5,0,0"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+            <avalonDock:LayoutRoot>
+                <avalonDock:LayoutPanel Orientation="Horizontal">
+                    <!-- Left Side Panels -->
+                    <avalonDock:LayoutAnchorablePane DockWidth="300">
+                        <!-- Modules Panel -->
+                        <avalonDock:LayoutAnchorable Title="Modules" 
+                                               CanClose="False"
+                                               CanHide="True"
+                                               CanFloat="True"
+                                               x:Name="ModulesAnchorable">
+                            <panels:ModulesPanelView DataContext="{Binding ModulesPanel}"/>
+                        </avalonDock:LayoutAnchorable>
 
-            <!-- GridSplitter Vertical -->
-            <GridSplitter Grid.Row="0" Grid.Column="1" 
-                          Grid.RowSpan="3"
-                          Width="5" 
-                          HorizontalAlignment="Stretch" 
-                          Background="#E0E0E0"/>
+                        <!-- Details Panel -->
+                        <avalonDock:LayoutAnchorable Title="Details" 
+                                               CanClose="False"
+                                               CanHide="True"
+                                               CanFloat="True"
+                                               x:Name="DetailsAnchorable">
+                            <panels:DetailsPanelView DataContext="{Binding DetailsPanel}"/>
+                        </avalonDock:LayoutAnchorable>
+                    </avalonDock:LayoutAnchorablePane>
 
-            <!-- Top Right Panel - Functions Placeholder -->
-            <Border Grid.Row="0" Grid.Column="2" 
-                    BorderBrush="#CCCCCC" 
-                    BorderThickness="1"
-                    Background="White">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" 
-                            Background="#F5F5F5" 
-                            BorderBrush="#CCCCCC" 
-                            BorderThickness="0,0,0,1"
-                            Padding="10,5">
-                        <DockPanel>
-                            <TextBlock Text="Functions" 
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" 
-                                        HorizontalAlignment="Right"
-                                        DockPanel.Dock="Right">
-                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
-                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="Functions Panel" 
-                                   FontSize="16" 
-                                   Foreground="Gray"
-                                   HorizontalAlignment="Center"/>
-                        <TextBlock Text="(To be implemented)" 
-                                   FontSize="12" 
-                                   Foreground="LightGray"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,5,0,0"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+                    <!-- Right Side Panels -->
+                    <avalonDock:LayoutAnchorablePane DockWidth="*">
+                        <!-- Functions Panel -->
+                        <avalonDock:LayoutAnchorable Title="Functions" 
+                                               CanClose="False"
+                                               CanHide="True"
+                                               CanFloat="True"
+                                               x:Name="FunctionsAnchorable">
+                            <panels:FunctionsPanelView DataContext="{Binding FunctionsPanel}"/>
+                        </avalonDock:LayoutAnchorable>
 
-            <!-- GridSplitter Horizontal -->
-            <GridSplitter Grid.Row="1" Grid.Column="0" 
-                          Grid.ColumnSpan="3"
-                          Height="5" 
-                          HorizontalAlignment="Stretch" 
-                          Background="#E0E0E0"/>
+                        <!-- Call Stack Panel -->
+                        <avalonDock:LayoutAnchorable Title="Call Stack" 
+                                               CanClose="False"
+                                               CanHide="True"
+                                               CanFloat="True"
+                                               x:Name="CallStackAnchorable">
+                            <panels:CallStackPanelView DataContext="{Binding CallStackPanel}"/>
+                        </avalonDock:LayoutAnchorable>
 
-            <!-- Bottom Left Panel - Details Placeholder -->
-            <Border Grid.Row="2" Grid.Column="0" 
-                    BorderBrush="#CCCCCC" 
-                    BorderThickness="1"
-                    Background="White">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" 
-                            Background="#F5F5F5" 
-                            BorderBrush="#CCCCCC" 
-                            BorderThickness="0,0,0,1"
-                            Padding="10,5">
-                        <DockPanel>
-                            <TextBlock Text="Details" 
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" 
-                                        HorizontalAlignment="Right"
-                                        DockPanel.Dock="Right">
-                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
-                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="Details Panel" 
-                                   FontSize="16" 
-                                   Foreground="Gray"
-                                   HorizontalAlignment="Center"/>
-                        <TextBlock Text="(To be implemented)" 
-                                   FontSize="12" 
-                                   Foreground="LightGray"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,5,0,0"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+                        <!-- Instructions Panel (hidden by default) -->
+                        <avalonDock:LayoutAnchorable Title="Instructions" 
+                                               CanClose="False"
+                                               CanHide="True"
+                                               CanFloat="True"
+                                               x:Name="InstructionsAnchorable">
+                            <panels:InstructionsPanelView DataContext="{Binding InstructionsPanel}"/>
+                        </avalonDock:LayoutAnchorable>
 
-            <!-- Bottom Right Panel - Call Stack Placeholder -->
-            <Border Grid.Row="2" Grid.Column="2" 
-                    BorderBrush="#CCCCCC" 
-                    BorderThickness="1"
-                    Background="White">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" 
-                            Background="#F5F5F5" 
-                            BorderBrush="#CCCCCC" 
-                            BorderThickness="0,0,0,1"
-                            Padding="10,5">
-                        <DockPanel>
-                            <TextBlock Text="Call Stack" 
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" 
-                                        HorizontalAlignment="Right"
-                                        DockPanel.Dock="Right">
-                                <Button Content="□" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                                <Button Content="▼" Width="20" Height="20" Margin="2" FontSize="8" Padding="0"/>
-                                <Button Content="×" Width="20" Height="20" Margin="2" FontSize="10" Padding="0"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="Call Stack Panel" 
-                                   FontSize="16" 
-                                   Foreground="Gray"
-                                   HorizontalAlignment="Center"/>
-                        <TextBlock Text="(To be implemented)" 
-                                   FontSize="12" 
-                                   Foreground="LightGray"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,5,0,0"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-        </Grid>
+                        <!-- Timeline Panel (hidden by default) -->
+                        <avalonDock:LayoutAnchorable Title="Timeline" 
+                                               CanClose="False"
+                                               CanHide="True"
+                                               CanFloat="True"
+                                               x:Name="TimelineAnchorable">
+                            <panels:TimelinePanelView DataContext="{Binding TimelinePanel}"/>
+                        </avalonDock:LayoutAnchorable>
+                    </avalonDock:LayoutAnchorablePane>
+                </avalonDock:LayoutPanel>
+            </avalonDock:LayoutRoot>
+        </avalonDock:DockingManager>
     </DockPanel>
 </UserControl>

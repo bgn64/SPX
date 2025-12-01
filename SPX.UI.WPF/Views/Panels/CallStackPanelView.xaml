@@ -1,0 +1,35 @@
+<UserControl x:Class="SPX.UI.WPF.Views.Panels.CallStackPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="400">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TreeView Grid.Row="1" 
+                  ItemsSource="{Binding CallStack}"
+                  Margin="10">
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding FunctionName}" FontFamily="Consolas" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding Percentage, StringFormat=({0:F1}%)}" Foreground="Gray"/>
+                    </StackPanel>
+                </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+
+        <TextBlock Grid.Row="2" 
+                   Text="Hot Path: 45.2% of samples"
+                   FontWeight="Bold"
+                   Foreground="#D32F2F"
+                   Margin="10,0,10,10"
+                   HorizontalAlignment="Center"/>
+    </Grid>
+</UserControl>

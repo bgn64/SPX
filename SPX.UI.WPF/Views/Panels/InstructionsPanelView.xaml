@@ -1,0 +1,61 @@
+<UserControl x:Class="SPX.UI.WPF.Views.Panels.InstructionsPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="600">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,10,10,5">
+            <TextBlock Text="Function: " FontWeight="Bold"/>
+            <TextBlock Text="{Binding SelectedFunction}" Margin="5,0,20,0"/>
+            <TextBlock Text="Module: " FontWeight="Bold"/>
+            <TextBlock Text="{Binding Module}" Margin="5,0,20,0"/>
+            <TextBlock Text="Total Samples: " FontWeight="Bold"/>
+            <TextBlock Text="{Binding TotalSamples, StringFormat=N0}" Margin="5,0"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" 
+                   Text="Address      Instruction                         Samples    %      " 
+                   FontFamily="Consolas"
+                   FontWeight="Bold"
+                   Margin="10,5"
+                   Background="#F5F5F5"
+                   Padding="5"/>
+
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Instructions}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="None"
+                  SelectionMode="Single"
+                  FontFamily="Consolas"
+                  Margin="10,0,10,10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="100"/>
+                <DataGridTextColumn Header="Instruction" Binding="{Binding Instruction}" Width="3*"/>
+                <DataGridTextColumn Header="Samples" Binding="{Binding Samples, StringFormat=N0}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="%" Binding="{Binding Percentage, StringFormat=F1}" Width="60">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

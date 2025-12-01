@@ -4,6 +4,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using SPX.UI;
 using SPX.UI.Services;
+using SPX.UI.ViewModels.Panels;
 
 namespace SPX
 {
@@ -13,6 +14,8 @@ namespace SPX
     public partial class App : Application
     {
         private readonly ServiceProvider _serviceProvider;
+
+        public IServiceProvider Services => _serviceProvider;
 
         public App()
         {
@@ -30,13 +33,21 @@ namespace SPX
             services.AddTransient<AnalysisViewModel>();
             services.AddTransient<LoadedFileViewModel>();
 
+            // Register Panel ViewModels (Transient - new instances for each analysis)
+            services.AddTransient<ModulesPanelViewModel>();
+            services.AddTransient<FunctionsPanelViewModel>();
+            services.AddTransient<CallStackPanelViewModel>();
+            services.AddTransient<DetailsPanelViewModel>();
+            services.AddTransient<InstructionsPanelViewModel>();
+            services.AddTransient<TimelinePanelViewModel>();
+
             // Register Services
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IFileDialogService, SPX.UI.WPF.Services.FileDialogService>();
             services.AddSingleton<IRecentFilesService, SPX.UI.WPF.Services.RecentFilesService>();
             services.AddSingleton<IEtlFileFactory, SPX.UI.Services.EtlFileFactory>();
 
-            // Register Views (if needed)
+            // Register Views
             services.AddSingleton<SPX.UI.WPF.MainWindow>();
         }
 
