@@ -28,8 +28,8 @@ public interface IEtlFile
     /// <param name="pid">Process ID to analyze.</param>
     /// <param name="progress">Optional progress reporting.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>A fully-loaded <see cref="EtlProcessAnalysis"/> instance containing process analysis data.</returns>
-    Task<EtlProcessAnalysis> LoadProcessAnalysisAsync(
+    /// <returns>A fully-loaded <see cref="IEtlProcessAnalysis"/> instance containing process analysis data.</returns>
+    Task<IEtlProcessAnalysis> LoadProcessAnalysisAsync(
         int pid,
         IProgress<LoadProgress>? progress = null,
         CancellationToken cancellationToken = default);

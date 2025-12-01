@@ -5,10 +5,17 @@ namespace SPX.Core;
 /// <summary>
 /// Provides detailed analysis of a specific process from an ETL trace file.
 /// </summary>
-public class EtlProcessAnalysis : IDisposable
+public class EtlProcessAnalysis : IEtlProcessAnalysis
 {
     private string _processName = string.Empty;
     private long _totalSamples;
+    private double _traceDuration;
+    private DateTime _traceStartTime;
+    private List<Module> _modules = new();
+    private List<Function> _functions = new();
+    private List<CallStack> _callStacks = new();
+    private List<ThreadInfo> _threads = new();
+    private List<TimelineEvent> _timelineEvents = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EtlProcessAnalysis"/> class.
@@ -70,6 +77,8 @@ public class EtlProcessAnalysis : IDisposable
         // Mock data
         _processName = "myapp.exe";
         _totalSamples = 65430;
+        _traceDuration = 5000.0; // 5 seconds
+        _traceStartTime = DateTime.Now;
 
         progress?.Report(new LoadProgress
         {
@@ -98,7 +107,92 @@ public class EtlProcessAnalysis : IDisposable
     /// </summary>
     public long TotalSamples => _totalSamples;
 
-    // TODO: Add accessors for Modules, Functions, etc. as data shape is determined
+    /// <summary>
+    /// Gets the duration of the trace in milliseconds.
+    /// </summary>
+    public double TraceDuration => _traceDuration;
+
+    /// <summary>
+    /// Gets the start time of the trace.
+    /// </summary>
+    public DateTime TraceStartTime => _traceStartTime;
+
+    /// <summary>
+    /// Gets all modules loaded in the process, ordered by sample count descending.
+    /// </summary>
+    public IReadOnlyList<Module> Modules => _modules;
+
+    /// <summary>
+    /// Gets all functions executed in the process, ordered by sample count descending.
+    /// </summary>
+    public IReadOnlyList<Function> Functions => _functions;
+
+    /// <summary>
+    /// Gets all unique call stacks captured during profiling, ordered by sample count descending.
+    /// </summary>
+    public IReadOnlyList<CallStack> CallStacks => _callStacks;
+
+    /// <summary>
+    /// Gets information about all threads in the process.
+    /// </summary>
+    public IReadOnlyList<ThreadInfo> Threads => _threads;
+
+    /// <summary>
+    /// Gets timeline events showing thread activity over time.
+    /// </summary>
+    public IReadOnlyList<TimelineEvent> TimelineEvents => _timelineEvents;
+
+    /// <summary>
+    /// Gets detailed analysis for a specific function, including instructions and control flow.
+    /// </summary>
+    /// <param name="function">The function to get details for.</param>
+    /// <returns>Detailed function analysis, or null if details are not available.</returns>
+    public FunctionDetails? GetFunctionDetails(Function function)
+    {
+        // TODO: Implement actual function detail loading
+        // For now, return null to indicate details are not yet available
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the call tree for the entire process, showing hierarchical call relationships.
+    /// </summary>
+    /// <returns>Root nodes of the call tree.</returns>
+    public IReadOnlyList<CallTreeNode> GetCallTree()
+    {
+        // TODO: Implement call tree generation from call stacks
+        return new List<CallTreeNode>();
+    }
+
+    /// <summary>
+    /// Gets functions filtered by a specific module.
+    /// </summary>
+    /// <param name="moduleName">The module name to filter by.</param>
+    /// <returns>Functions in the specified module.</returns>
+    public IEnumerable<Function> GetFunctionsByModule(string moduleName)
+    {
+        return _functions.Where(f => f.ModuleName.Equals(moduleName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Gets call stacks filtered by a specific thread.
+    /// </summary>
+    /// <param name="threadId">The thread ID to filter by.</param>
+    /// <returns>Call stacks for the specified thread.</returns>
+    public IEnumerable<CallStack> GetCallStacksByThread(int threadId)
+    {
+        return _callStacks.Where(cs => cs.ThreadIds.Contains(threadId));
+    }
+
+    /// <summary>
+    /// Gets timeline events filtered by a specific thread.
+    /// </summary>
+    /// <param name="threadId">The thread ID to filter by.</param>
+    /// <returns>Timeline events for the specified thread.</returns>
+    public IEnumerable<TimelineEvent> GetTimelineEventsByThread(int threadId)
+    {
+        return _timelineEvents.Where(e => e.ThreadId == threadId);
+    }
 
     public void Dispose()
     {

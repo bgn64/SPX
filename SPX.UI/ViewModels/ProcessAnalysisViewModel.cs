@@ -31,9 +31,9 @@ public partial class ProcessAnalysisViewModel : ObservableObject
     // private ObservableCollection<ModuleViewModel> _modules = new();
 
     /// <summary>
-    /// Creates a ProcessAnalysisViewModel from a Core EtlProcessAnalysis model.
+    /// Creates a ProcessAnalysisViewModel from a Core IEtlProcessAnalysis model.
     /// </summary>
-    public static ProcessAnalysisViewModel FromModel(EtlProcessAnalysis model)
+    public static ProcessAnalysisViewModel FromModel(IEtlProcessAnalysis model)
     {
         return new ProcessAnalysisViewModel
         {
