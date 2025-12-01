@@ -16,15 +16,8 @@
                 <Separator/>
                 <MenuItem Header="Close File" Command="{Binding CloseFileCommand}"/>
             </MenuItem>
-            <MenuItem Header="_Panels">
-                <MenuItem Header="Modules" Click="ShowModulesPanel"/>
-                <MenuItem Header="Functions" Click="ShowFunctionsPanel"/>
-                <MenuItem Header="Call Stack" Click="ShowCallStackPanel"/>
-                <MenuItem Header="Details" Click="ShowDetailsPanel"/>
-                <MenuItem Header="Instructions" Click="ShowInstructionsPanel"/>
-                <MenuItem Header="Timeline" Click="ShowTimelinePanel"/>
-                <Separator/>
-                <MenuItem Header="Reset Layout" Click="ResetLayout"/>
+            <MenuItem Header="_View">
+                <MenuItem Header="Summary" Click="ShowSummaryPanel"/>
             </MenuItem>
             <MenuItem Header="_Analysis">
                 <MenuItem Header="Refresh Data"/>
@@ -87,63 +80,14 @@
 
             <avalonDock:LayoutRoot>
                 <avalonDock:LayoutPanel Orientation="Horizontal">
-                    <!-- Left Side Panels -->
-                    <avalonDock:LayoutAnchorablePane DockWidth="300">
-                        <!-- Modules Panel -->
-                        <avalonDock:LayoutAnchorable Title="Modules" 
-                                               CanClose="False"
-                                               CanHide="True"
-                                               CanFloat="True"
-                                               x:Name="ModulesAnchorable">
-                            <panels:ModulesPanelView DataContext="{Binding ModulesPanel}"/>
-                        </avalonDock:LayoutAnchorable>
-
-                        <!-- Details Panel -->
-                        <avalonDock:LayoutAnchorable Title="Details" 
-                                               CanClose="False"
-                                               CanHide="True"
-                                               CanFloat="True"
-                                               x:Name="DetailsAnchorable">
-                            <panels:DetailsPanelView DataContext="{Binding DetailsPanel}"/>
-                        </avalonDock:LayoutAnchorable>
-                    </avalonDock:LayoutAnchorablePane>
-
-                    <!-- Right Side Panels -->
+                    <!-- Summary Panel (Full Width) -->
                     <avalonDock:LayoutAnchorablePane DockWidth="*">
-                        <!-- Functions Panel -->
-                        <avalonDock:LayoutAnchorable Title="Functions" 
+                        <avalonDock:LayoutAnchorable Title="Summary" 
                                                CanClose="False"
-                                               CanHide="True"
+                                               CanHide="False"
                                                CanFloat="True"
-                                               x:Name="FunctionsAnchorable">
-                            <panels:FunctionsPanelView DataContext="{Binding FunctionsPanel}"/>
-                        </avalonDock:LayoutAnchorable>
-
-                        <!-- Call Stack Panel -->
-                        <avalonDock:LayoutAnchorable Title="Call Stack" 
-                                               CanClose="False"
-                                               CanHide="True"
-                                               CanFloat="True"
-                                               x:Name="CallStackAnchorable">
-                            <panels:CallStackPanelView DataContext="{Binding CallStackPanel}"/>
-                        </avalonDock:LayoutAnchorable>
-
-                        <!-- Instructions Panel (hidden by default) -->
-                        <avalonDock:LayoutAnchorable Title="Instructions" 
-                                               CanClose="False"
-                                               CanHide="True"
-                                               CanFloat="True"
-                                               x:Name="InstructionsAnchorable">
-                            <panels:InstructionsPanelView DataContext="{Binding InstructionsPanel}"/>
-                        </avalonDock:LayoutAnchorable>
-
-                        <!-- Timeline Panel (hidden by default) -->
-                        <avalonDock:LayoutAnchorable Title="Timeline" 
-                                               CanClose="False"
-                                               CanHide="True"
-                                               CanFloat="True"
-                                               x:Name="TimelineAnchorable">
-                            <panels:TimelinePanelView DataContext="{Binding TimelinePanel}"/>
+                                               x:Name="SummaryAnchorable">
+                            <panels:SummaryPanelView DataContext="{Binding SummaryPanel}"/>
                         </avalonDock:LayoutAnchorable>
                     </avalonDock:LayoutAnchorablePane>
                 </avalonDock:LayoutPanel>

@@ -2,6 +2,24 @@
 
 The SPX.Core project now provides an interface-based design that allows easy mocking for UI development.
 
+## Current Configuration ✅
+
+**The application is now configured to use mock data by default in DEBUG mode!**
+
+The dependency injection in `App.xaml.cs` is set up as follows:
+
+```csharp
+#if DEBUG
+    services.AddSingleton<IEtlFileFactory, MockEtlFileFactory>();
+#else
+    services.AddSingleton<IEtlFileFactory, EtlFileFactory>();
+#endif
+```
+
+This means:
+- **DEBUG builds** (development) automatically use `MockEtlFileFactory` with sample data
+- **RELEASE builds** (production) use `EtlFileFactory` with real ETL parsing
+
 ## Interface-Based Design
 
 The core analysis functionality is exposed through `IEtlProcessAnalysis`, with two implementations:
@@ -9,9 +27,36 @@ The core analysis functionality is exposed through `IEtlProcessAnalysis`, with t
 - **`EtlProcessAnalysis`** - Real implementation (to be completed with actual ETL parsing)
 - **`MockEtlProcessAnalysis`** - Mock implementation with sample data for UI development
 
+## Mock Data Provided
+
+### MockEtlFileFactory
+Located in `SPX.UI/Services/MockEtlFileFactory.cs`, provides:
+
+**Process List:**
+- SampleApp.exe (PID 1234) - 125,000 samples (72.5%)
+- explorer.exe (PID 5678) - 45,000 samples (26.1%)  
+- notepad.exe (PID 9012) - 2,500 samples (1.4%)
+
+**Process Analysis (MockEtlProcessAnalysis):**
+- 5 modules (SampleApp.exe, ntdll.dll, kernel32.dll, user32.dll, gdi32.dll)
+- 7+ functions with varying sample counts and timings
+- 3 call stacks showing different execution paths
+- 3 threads (main thread + 2 worker threads)
+- 80+ timeline events showing thread activity
+- Call tree hierarchy with parent-child relationships
+- Function details with assembly instructions and basic blocks
+
 ## Using Mock Data
 
-### Option 1: Direct Mock Usage (Quick Testing)
+### Option 1: Default Usage (Current Setup) ✅
+
+Simply run the application in DEBUG mode - it automatically uses mock data!
+
+```bash
+dotnet run --project SPX
+```
+
+### Option 2: Direct Mock Usage (Quick Testing)
 
 ```csharp
 // In your ViewModel or test code
@@ -24,9 +69,9 @@ var threads = analysis.Threads;
 var callTree = analysis.GetCallTree();
 ```
 
-### Option 2: Factory Pattern (Recommended)
+### Option 3: Factory Pattern (Already Implemented)
 
-Update your `IEtlFileFactory` to return mock implementations during development:
+The `MockEtlFileFactory` is already implemented in `SPX.UI/Services/MockEtlFileFactory.cs`:
 
 ```csharp
 public class MockEtlFileFactory : IEtlFileFactory
@@ -37,57 +82,39 @@ public class MockEtlFileFactory : IEtlFileFactory
     }
 }
 
-public class MockEtlFile : IEtlFile
+// Internal implementation that returns mock data
+internal class MockEtlFile : IEtlFile
 {
-    public string FilePath { get; }
-    
-    public MockEtlFile(string filePath)
-    {
-        FilePath = filePath;
-    }
-    
     public Task<EtlProcesses> LoadProcessesAsync(...)
     {
-        // Return mock processes
-        var processes = new EtlProcesses(FilePath);
-        // ... populate with mock data
-        return Task.FromResult(processes);
+        // Returns 3 mock processes
     }
     
     public Task<IEtlProcessAnalysis> LoadProcessAnalysisAsync(int pid, ...)
     {
+        // Returns MockEtlProcessAnalysis with full mock data
         IEtlProcessAnalysis analysis = new MockEtlProcessAnalysis(FilePath, pid);
         return Task.FromResult(analysis);
     }
 }
 ```
 
-### Option 3: Configuration-Based Switching
+## Switching Between Mock and Real Data
 
-Use dependency injection to switch between mock and real implementations:
+To switch to real ETL parsing:
 
-```csharp
-// In your DI setup
-#if DEBUG
-services.AddSingleton<IEtlFileFactory, MockEtlFileFactory>();
-#else
-services.AddSingleton<IEtlFileFactory, EtlFileFactory>();
-#endif
-```
+1. **For development testing:** Change the build configuration to RELEASE
+   ```bash
+   dotnet run --project SPX --configuration Release
+   ```
 
-## Mock Data Available
+2. **Permanently:** Remove the `#if DEBUG` directive in `App.xaml.cs`:
+   ```csharp
+   // Always use real ETL parsing
+   services.AddSingleton<IEtlFileFactory, EtlFileFactory>();
+   ```
 
-The `MockEtlProcessAnalysis` provides realistic sample data including:
-
-- **5 modules** (SampleApp.exe, ntdll.dll, kernel32.dll, user32.dll, gdi32.dll)
-- **7 functions** with varying sample counts and timings
-- **3 call stacks** showing different execution paths
-- **3 threads** (main thread + 2 worker threads)
-- **80+ timeline events** showing thread activity
-- **Call tree hierarchy** with parent-child relationships
-- **Function details** with assembly instructions and basic blocks
-
-All data is generated with consistent relationships and realistic percentages.
+3. **Environment-based:** Add an app setting to control which factory to use
 
 ## Benefits
 

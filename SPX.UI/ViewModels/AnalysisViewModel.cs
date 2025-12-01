@@ -15,12 +15,7 @@ namespace SPX.UI
         private readonly IEtlFileFactory _etlFileFactory;
 
         // Panel ViewModels
-        public ModulesPanelViewModel ModulesPanel { get; }
-        public FunctionsPanelViewModel FunctionsPanel { get; }
-        public CallStackPanelViewModel CallStackPanel { get; }
-        public DetailsPanelViewModel DetailsPanel { get; }
-        public InstructionsPanelViewModel InstructionsPanel { get; }
-        public TimelinePanelViewModel TimelinePanel { get; }
+        public SummaryPanelViewModel SummaryPanel { get; }
 
         [ObservableProperty]
         private string _filePath = string.Empty;
@@ -43,22 +38,12 @@ namespace SPX.UI
         public AnalysisViewModel(
             INavigationService navigationService, 
             IEtlFileFactory etlFileFactory,
-            ModulesPanelViewModel modulesPanel,
-            FunctionsPanelViewModel functionsPanel,
-            CallStackPanelViewModel callStackPanel,
-            DetailsPanelViewModel detailsPanel,
-            InstructionsPanelViewModel instructionsPanel,
-            TimelinePanelViewModel timelinePanel)
+            SummaryPanelViewModel summaryPanel)
         {
             _navigationService = navigationService;
             _etlFileFactory = etlFileFactory;
 
-            ModulesPanel = modulesPanel;
-            FunctionsPanel = functionsPanel;
-            CallStackPanel = callStackPanel;
-            DetailsPanel = detailsPanel;
-            InstructionsPanel = instructionsPanel;
-            TimelinePanel = timelinePanel;
+            SummaryPanel = summaryPanel;
         }
 
         public async Task InitializeAsync(string filePath, ProcessViewModel process)
@@ -92,6 +77,9 @@ namespace SPX.UI
 
                 // Transform Core model to ViewModel
                 AnalysisData = ProcessAnalysisViewModel.FromModel(coreAnalysis);
+
+                // Load data into the Summary panel
+                SummaryPanel.LoadAnalysis(coreAnalysis);
 
                 StatusMessage = "Analysis loaded successfully";
             }

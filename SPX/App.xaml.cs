@@ -34,18 +34,19 @@ namespace SPX
             services.AddTransient<LoadedFileViewModel>();
 
             // Register Panel ViewModels (Transient - new instances for each analysis)
-            services.AddTransient<ModulesPanelViewModel>();
-            services.AddTransient<FunctionsPanelViewModel>();
-            services.AddTransient<CallStackPanelViewModel>();
-            services.AddTransient<DetailsPanelViewModel>();
-            services.AddTransient<InstructionsPanelViewModel>();
-            services.AddTransient<TimelinePanelViewModel>();
+            services.AddTransient<SummaryPanelViewModel>();
 
             // Register Services
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IFileDialogService, SPX.UI.WPF.Services.FileDialogService>();
             services.AddSingleton<IRecentFilesService, SPX.UI.WPF.Services.RecentFilesService>();
-            services.AddSingleton<IEtlFileFactory, SPX.UI.Services.EtlFileFactory>();
+            
+            // Register ETL File Factory - Use Mock for development
+#if DEBUG
+            services.AddSingleton<IEtlFileFactory, MockEtlFileFactory>();
+#else
+            services.AddSingleton<IEtlFileFactory, EtlFileFactory>();
+#endif
 
             // Register Views
             services.AddSingleton<SPX.UI.WPF.MainWindow>();
